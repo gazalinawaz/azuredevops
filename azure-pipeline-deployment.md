@@ -16,6 +16,53 @@
 
 ## Deployment Fundamentals
 
+### 🗺️ Complete CI/CD Flow Memory Map
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                  FULL CI/CD PIPELINE FLOW                    │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │  CODE COMMIT  │
+                    │  (Developer)  │
+                    └───────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │  CI TRIGGER   │
+                    │  (Automatic)  │
+                    └───────────────┘
+                            │
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+   ┌─────────┐        ┌─────────┐        ┌─────────┐
+   │  BUILD  │   →    │  TEST   │   →    │ PACKAGE │
+   └─────────┘        └─────────┘        └─────────┘
+   Compile            Unit Tests         Create
+   Restore            Integration        Artifacts
+                      Code Coverage
+        │                   │                   │
+        └───────────────────┼───────────────────┘
+                            ▼
+                    ┌───────────────┐
+                    │   ARTIFACTS   │
+                    │   (Stored)    │
+                    └───────────────┘
+                            │
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+   ┌─────────┐        ┌─────────┐        ┌─────────┐
+   │ DEPLOY  │        │ DEPLOY  │        │ DEPLOY  │
+   │   DEV   │   →    │ STAGING │   →    │  PROD   │
+   └─────────┘        └─────────┘        └─────────┘
+   Automatic          Manual Approval    Manual Approval
+   No Gates           + Smoke Tests      + Full Validation
+```
+
 ### CI/CD Pipeline Flow
 
 ```
@@ -41,6 +88,47 @@ Code Commit → Build → Test → Package → Deploy Dev → Deploy Staging →
 - Manual approval for production
 
 ## Deployment Jobs
+
+### 🗺️ Deployment Job Lifecycle Map
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│              DEPLOYMENT JOB LIFECYCLE HOOKS                  │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │   PREDEPLOY   │
+                    │  (Validation) │
+                    └───────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │    DEPLOY     │
+                    │ (Main Action) │
+                    └───────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │ ROUTE TRAFFIC │
+                    │ (Switch Over) │
+                    └───────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │POST ROUTE     │
+                    │(Health Check) │
+                    └───────────────┘
+                            │
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+   ┌─────────┐        ┌─────────┐        ┌─────────┐
+   │ SUCCESS │        │ FAILURE │        │ ALWAYS  │
+   └─────────┘        └─────────┘        └─────────┘
+   Cleanup            Rollback           Notify
+   Notify             Alert              Log
+```
 
 ### Standard Deployment Job
 
@@ -105,6 +193,44 @@ strategy:
 
 ## Environments
 
+### 🗺️ Environment Strategy Map
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                  ENVIRONMENT PROGRESSION                     │
+└─────────────────────────────────────────────────────────────┘
+                            │
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+┌───────────────┐   ┌───────────────┐   ┌───────────────┐
+│ DEVELOPMENT   │   │   STAGING     │   │  PRODUCTION   │
+└───────────────┘   └───────────────┘   └───────────────┘
+│ Auto Deploy   │   │ Manual Approve│   │ Manual Approve│
+│ No Approvals  │   │ 1 Approver    │   │ 2+ Approvers  │
+│ Fast Feedback │   │ Pre-prod Test │   │ Live Users    │
+└───────────────┘   └───────────────┘   └───────────────┘
+        │                   │                   │
+        ▼                   ▼                   ▼
+   ┌─────────┐        ┌─────────┐        ┌─────────┐
+   │ Feature │        │ Full    │        │ Blue-   │
+   │ Testing │        │ Testing │        │ Green   │
+   └─────────┘        └─────────┘        └─────────┘
+
+ENVIRONMENT RESOURCES:
+├── Kubernetes Clusters
+├── Virtual Machines
+├── App Services
+└── Container Instances
+
+APPROVAL GATES:
+├── Manual Approval
+├── Business Hours
+├── Branch Control
+├── Azure Function Validation
+└── REST API Checks
+```
+
 ### Creating Environments
 
 **Via UI:**
@@ -158,6 +284,37 @@ Minimum number of approvers: 2
 ```
 
 ## Deployment Strategies
+
+### 🗺️ Deployment Strategies Comparison Map
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│              DEPLOYMENT STRATEGY PATTERNS                    │
+└─────────────────────────────────────────────────────────────┘
+                            │
+        ┌───────────────────┼───────────────────┬──────────────┐
+        │                   │                   │              │
+        ▼                   ▼                   ▼              ▼
+┌───────────────┐   ┌───────────────┐   ┌───────────────┐ ┌────────┐
+│   RUNONCE     │   │   ROLLING     │   │    CANARY     │ │ BLUE-  │
+│   (Simple)    │   │ (Incremental) │   │  (Gradual)    │ │ GREEN  │
+└───────────────┘   └───────────────┘   └───────────────┘ └────────┘
+│               │   │               │   │               │ │        │
+│ Deploy All    │   │ Deploy to     │   │ Deploy to     │ │ 2 Envs │
+│ At Once       │   │ Subset of VMs │   │ % of Traffic  │ │ Switch │
+│               │   │ Incrementally │   │ 10→25→50→100% │ │ Traffic│
+└───────────────┘   └───────────────┘   └───────────────┘ └────────┘
+        │                   │                   │              │
+        ▼                   ▼                   ▼              ▼
+   Fast Deploy         Zero Downtime      Risk Mitigation  Instant
+   Simple Setup        Multiple Targets   Monitor Metrics  Rollback
+
+USE CASES:
+RunOnce:  Single server, dev/test environments
+Rolling:  Multiple VMs, zero-downtime required
+Canary:   High-risk changes, gradual validation
+Blue-Green: Instant rollback capability needed
+```
 
 ### RunOnce Strategy
 
@@ -261,6 +418,52 @@ stages:
 ```
 
 ## Azure App Service Deployment
+
+### 🗺️ App Service Deployment Flow
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│           AZURE APP SERVICE DEPLOYMENT FLOW                  │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │  BUILD STAGE  │
+                    │  (Compile)    │
+                    └───────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │   PUBLISH     │
+                    │  (Create ZIP) │
+                    └───────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │   ARTIFACT    │
+                    │   (app.zip)   │
+                    └───────────────┘
+                            │
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+┌───────────────┐   ┌───────────────┐   ┌───────────────┐
+│ DEPLOY TO     │   │ DEPLOY TO     │   │ DEPLOY TO     │
+│ STAGING SLOT  │   │ PRODUCTION    │   │ SWAP SLOTS    │
+└───────────────┘   └───────────────┘   └───────────────┘
+│ Test in slot  │   │ Direct deploy │   │ Blue-Green    │
+│ Validate      │   │ Downtime risk │   │ Zero downtime │
+│ Swap to prod  │   │ Fast          │   │ Instant back  │
+└───────────────┘   └───────────────┘   └───────────────┘
+
+DEPLOYMENT SLOTS WORKFLOW:
+Production Slot  ←──── SWAP ────→  Staging Slot
+(Live Traffic)                     (New Version)
+      │                                  │
+      ▼                                  ▼
+  Old Version                       New Version
+  (Fallback)                        (Validated)
+```
 
 ### Web App Deployment (Windows)
 
@@ -368,6 +571,57 @@ stages:
 ```
 
 ## Azure Kubernetes Service (AKS)
+
+### 🗺️ AKS Deployment Architecture Map
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│              KUBERNETES DEPLOYMENT FLOW                      │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │ BUILD DOCKER  │
+                    │     IMAGE     │
+                    └───────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │  PUSH TO ACR  │
+                    │ (Registry)    │
+                    └───────────────┘
+                            │
+                            ▼
+              ┌─────────────────────────┐
+              │   KUBERNETES MANIFESTS  │
+              │   - deployment.yml      │
+              │   - service.yml         │
+              │   - ingress.yml         │
+              └─────────────────────────┘
+                            │
+                            ▼
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+┌───────────────┐   ┌───────────────┐   ┌───────────────┐
+│  DEPLOYMENT   │   │   SERVICE     │   │   INGRESS     │
+│  (Pods)       │   │ (Load Bal)    │   │  (Routing)    │
+└───────────────┘   └───────────────┘   └───────────────┘
+│               │   │               │   │               │
+│ Pod 1         │   │ ClusterIP     │   │ External      │
+│ Pod 2         │   │ LoadBalancer  │   │ Access        │
+│ Pod 3         │   │ NodePort      │   │ SSL/TLS       │
+└───────────────┘   └───────────────┘   └───────────────┘
+
+NAMESPACE STRUCTURE:
+AKS Cluster
+├── development (namespace)
+│   ├── Deployments
+│   ├── Services
+│   └── ConfigMaps
+├── staging (namespace)
+└── production (namespace)
+```
 
 ### Prerequisites
 
@@ -781,6 +1035,57 @@ stages:
 
 ## Approvals and Gates
 
+### 🗺️ Approval Gates Flow Map
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                  APPROVAL GATES WORKFLOW                     │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │ DEPLOYMENT    │
+                    │   TRIGGERED   │
+                    └───────────────┘
+                            │
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+┌───────────────┐   ┌───────────────┐   ┌───────────────┐
+│    MANUAL     │   │   BUSINESS    │   │    BRANCH     │
+│   APPROVAL    │   │     HOURS     │   │   CONTROL     │
+└───────────────┘   └───────────────┘   └───────────────┘
+│ Wait for      │   │ Check time    │   │ Verify branch │
+│ Approver(s)   │   │ M-F 9am-5pm   │   │ is main/prod  │
+└───────────────┘   └───────────────┘   └───────────────┘
+        │                   │                   │
+        └───────────────────┼───────────────────┘
+                            ▼
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+┌───────────────┐   ┌───────────────┐   ┌───────────────┐
+│ AZURE         │   │  REST API     │   │  QUERY WORK   │
+│ FUNCTION      │   │  VALIDATION   │   │     ITEMS     │
+└───────────────┘   └───────────────┘   └───────────────┘
+│ Custom logic  │   │ External      │   │ No active     │
+│ Health checks │   │ validation    │   │ bugs          │
+└───────────────┘   └───────────────┘   └───────────────┘
+        │                   │                   │
+        └───────────────────┼───────────────────┘
+                            ▼
+                    ┌───────────────┐
+                    │  ALL GATES    │
+                    │    PASSED     │
+                    └───────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │  DEPLOYMENT   │
+                    │   PROCEEDS    │
+                    └───────────────┘
+```
+
 ### Manual Approval
 
 ```yaml
@@ -844,6 +1149,60 @@ Ensure no active bugs before deployment:
 ```
 
 ## Secrets Management
+
+### 🗺️ Secrets Management Flow Map
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│              SECRETS MANAGEMENT ARCHITECTURE                 │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │  AZURE KEY    │
+                    │    VAULT      │
+                    └───────────────┘
+                    │ Secrets       │
+                    │ Certificates  │
+                    │ Keys          │
+                    └───────────────┘
+                            │
+                            ▼
+              ┌─────────────────────────┐
+              │   SERVICE CONNECTION    │
+              │   (Authenticated)       │
+              └─────────────────────────┘
+                            │
+                            ▼
+              ┌─────────────────────────┐
+              │    VARIABLE GROUP       │
+              │  (Linked to Key Vault)  │
+              └─────────────────────────┘
+                            │
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+┌───────────────┐   ┌───────────────┐   ┌───────────────┐
+│  PIPELINE 1   │   │  PIPELINE 2   │   │  PIPELINE 3   │
+└───────────────┘   └───────────────┘   └───────────────┘
+│ Uses secrets  │   │ Uses secrets  │   │ Uses secrets  │
+│ Securely      │   │ Securely      │   │ Securely      │
+└───────────────┘   └───────────────┘   └───────────────┘
+        │                   │                   │
+        └───────────────────┼───────────────────┘
+                            ▼
+                    ┌───────────────┐
+                    │  DEPLOYMENT   │
+                    │ (Secrets used)│
+                    └───────────────┘
+
+SECURITY LAYERS:
+1. Azure AD Authentication
+2. Key Vault Access Policies
+3. Service Principal Permissions
+4. Pipeline Variable Masking
+5. Audit Logging
+```
 
 ### Azure Key Vault Integration
 

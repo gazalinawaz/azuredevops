@@ -25,7 +25,65 @@ Azure DevOps is a comprehensive suite of development tools and services that sup
 - **Azure DevOps Services**: Cloud-hosted SaaS solution
 - **Azure DevOps Server**: On-premises installation (formerly TFS)
 
+### 🗺️ Azure DevOps Ecosystem Map
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                     AZURE DEVOPS PLATFORM                        │
+├─────────────────────────────────────────────────────────────────┤
+│                                                                  │
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────┐       │
+│  │  BOARDS  │  │  REPOS   │  │ PIPELINES│  │ ARTIFACTS│       │
+│  │          │  │          │  │          │  │          │       │
+│  │ Plan &   │→ │ Version  │→ │ Build &  │→ │ Package  │       │
+│  │ Track    │  │ Control  │  │ Deploy   │  │ Manage   │       │
+│  └──────────┘  └──────────┘  └──────────┘  └──────────┘       │
+│       ↓             ↓             ↓             ↓               │
+│  ┌──────────────────────────────────────────────────────┐      │
+│  │              TEST PLANS (Quality Assurance)          │      │
+│  └──────────────────────────────────────────────────────┘      │
+│                                                                  │
+└─────────────────────────────────────────────────────────────────┘
+         ↓                                    ↓
+    ORGANIZATION                         PROJECT
+    (Company-wide)                    (Team-specific)
+```
+
 ## Core Services
+
+### 🗺️ Five Core Services Memory Map
+
+```
+        ┌─────────────────────────────────────────┐
+        │      AZURE DEVOPS SERVICES              │
+        └─────────────────────────────────────────┘
+                         │
+        ┌────────────────┼────────────────┐
+        │                │                │
+        ▼                ▼                ▼
+   ┌─────────┐      ┌─────────┐     ┌─────────┐
+   │ BOARDS  │      │  REPOS  │     │PIPELINES│
+   │ (PLAN)  │      │ (CODE)  │     │(BUILD)  │
+   └─────────┘      └─────────┘     └─────────┘
+   Work Items       Git/TFVC        CI/CD
+   Sprints          Branches        Automation
+   Kanban           PRs             YAML/Classic
+        │                │                │
+        └────────────────┼────────────────┘
+                         ▼
+                ┌────────────────┐
+                │   ARTIFACTS    │
+                │   (PACKAGES)   │
+                └────────────────┘
+                NuGet, npm, Maven
+                         │
+                         ▼
+                ┌────────────────┐
+                │  TEST PLANS    │
+                │   (QUALITY)    │
+                └────────────────┘
+                Manual/Exploratory
+```
 
 ### 1. Azure Boards
 Agile planning tools including:
@@ -63,6 +121,51 @@ Manual and exploratory testing:
 - Exploratory testing sessions
 
 ## Getting Started from Scratch
+
+### 🗺️ Setup Journey Map
+
+```
+START
+  │
+  ▼
+┌─────────────────────────────────────┐
+│ 1. CREATE ORGANIZATION              │
+│    dev.azure.com/{org-name}         │
+└─────────────────────────────────────┘
+  │
+  ▼
+┌─────────────────────────────────────┐
+│ 2. CREATE PROJECT                   │
+│    - Choose name                    │
+│    - Select visibility              │
+│    - Pick work item process         │
+└─────────────────────────────────────┘
+  │
+  ▼
+┌─────────────────────────────────────┐
+│ 3. INITIALIZE REPOSITORY            │
+│    - Clone empty repo               │
+│    - Push existing code             │
+│    - Import from GitHub             │
+└─────────────────────────────────────┘
+  │
+  ▼
+┌─────────────────────────────────────┐
+│ 4. SET UP TEAM & PERMISSIONS        │
+│    - Add team members               │
+│    - Configure roles                │
+└─────────────────────────────────────┘
+  │
+  ▼
+┌─────────────────────────────────────┐
+│ 5. CREATE FIRST PIPELINE            │
+│    - Build automation               │
+│    - Test automation                │
+└─────────────────────────────────────┘
+  │
+  ▼
+READY TO DEVELOP!
+```
 
 ### Step 1: Create an Azure DevOps Organization
 
@@ -129,6 +232,38 @@ git push -u azure main
 
 ## Key Concepts
 
+### 🗺️ Key Concepts Relationship Map
+
+```
+┌────────────────────────────────────────────────────────────┐
+│                    AZURE DEVOPS CONCEPTS                    │
+└────────────────────────────────────────────────────────────┘
+                           │
+        ┌──────────────────┼──────────────────┐
+        │                  │                  │
+        ▼                  ▼                  ▼
+┌──────────────┐   ┌──────────────┐   ┌──────────────┐
+│   SERVICE    │   │    AGENTS    │   │  VARIABLES   │
+│ CONNECTIONS  │   │   & POOLS    │   │  & GROUPS    │
+└──────────────┘   └──────────────┘   └──────────────┘
+│ Azure Sub    │   │ MS-Hosted    │   │ Pipeline Vars│
+│ Docker Reg   │   │ Self-Hosted  │   │ Var Groups   │
+│ Kubernetes   │   │ Agent Pools  │   │ Key Vault    │
+│ GitHub       │   │              │   │ Secrets      │
+└──────────────┘   └──────────────┘   └──────────────┘
+        │                  │                  │
+        └──────────────────┼──────────────────┘
+                           ▼
+                   ┌──────────────┐
+                   │ ENVIRONMENTS │
+                   └──────────────┘
+                   │ Development  │
+                   │ Staging      │
+                   │ Production   │
+                   │ + Approvals  │
+                   └──────────────┘
+```
+
 ### Service Connections
 Secure connections to external services:
 - Azure subscriptions
@@ -187,6 +322,27 @@ Logical targets for deployment:
 
 ## Organizations and Projects
 
+### 🗺️ Hierarchy Memory Map
+
+```
+┌─────────────────────────────────────────────────────────┐
+│              ORGANIZATION HIERARCHY                      │
+└─────────────────────────────────────────────────────────┘
+                         │
+        ┌────────────────┼────────────────┐
+        │                │                │
+        ▼                ▼                ▼
+   PROJECT 1        PROJECT 2        PROJECT 3
+   (WebApp)         (MobileApp)      (Infrastructure)
+        │                │                │
+   ┌────┴────┐      ┌────┴────┐      ┌────┴────┐
+   │         │      │         │      │         │
+   ▼         ▼      ▼         ▼      ▼         ▼
+ Repos   Pipelines Repos  Pipelines Repos  Pipelines
+ Boards  Artifacts Boards Artifacts Boards Artifacts
+ Tests             Tests            Tests
+```
+
 ### Organization Structure
 
 ```
@@ -216,6 +372,45 @@ Organization (mycompany-devops)
    - Set third-party application access policies
 
 ## Repositories
+
+### 🗺️ Git Workflow Memory Map
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                  GIT WORKFLOW IN AZURE REPOS             │
+└─────────────────────────────────────────────────────────┘
+                         │
+                         ▼
+              ┌──────────────────┐
+              │   MAIN BRANCH    │ ← Protected with policies
+              │   (Production)   │
+              └──────────────────┘
+                    ▲      ▲
+                    │      │
+         ┌──────────┘      └──────────┐
+         │                            │
+    PULL REQUEST              PULL REQUEST
+    (Code Review)             (Code Review)
+         ▲                            ▲
+         │                            │
+┌────────────────┐          ┌────────────────┐
+│ FEATURE BRANCH │          │ FEATURE BRANCH │
+│ feature/login  │          │ feature/payment│
+└────────────────┘          └────────────────┘
+         ▲                            ▲
+         │                            │
+    ┌────┴────┐                  ┌────┴────┐
+    │ COMMIT  │                  │ COMMIT  │
+    │ COMMIT  │                  │ COMMIT  │
+    └─────────┘                  └─────────┘
+         │                            │
+         └────────────┬───────────────┘
+                      ▼
+              ┌──────────────┐
+              │ DEVELOP/MAIN │
+              │ (Base Branch)│
+              └──────────────┘
+```
 
 ### Branch Policies
 
@@ -262,6 +457,41 @@ Standard workflow:
 8. Complete (merge) PR
 
 ## Work Items and Boards
+
+### 🗺️ Work Item Hierarchy Map
+
+```
+┌─────────────────────────────────────────────────────────┐
+│              AGILE WORK ITEM HIERARCHY                   │
+└─────────────────────────────────────────────────────────┘
+                         │
+                         ▼
+                   ┌──────────┐
+                   │   EPIC   │ (Months of work)
+                   └──────────┘
+                         │
+        ┌────────────────┼────────────────┐
+        ▼                ▼                ▼
+   ┌─────────┐      ┌─────────┐      ┌─────────┐
+   │ FEATURE │      │ FEATURE │      │ FEATURE │ (Sprints)
+   └─────────┘      └─────────┘      └─────────┘
+        │                │                │
+   ┌────┴────┐      ┌────┴────┐      ┌────┴────┐
+   ▼         ▼      ▼         ▼      ▼         ▼
+┌──────┐  ┌──────┐┌──────┐ ┌──────┐┌──────┐ ┌──────┐
+│STORY │  │STORY ││STORY │ │STORY ││STORY │ │STORY │ (Days)
+└──────┘  └──────┘└──────┘ └──────┘└──────┘ └──────┘
+   │         │       │        │       │        │
+   ▼         ▼       ▼        ▼       ▼        ▼
+┌──────┐  ┌──────┐┌──────┐ ┌──────┐┌──────┐ ┌──────┐
+│ TASK │  │ TASK ││ TASK │ │ TASK ││ BUG  │ │ TASK │ (Hours)
+└──────┘  └──────┘└──────┘ └──────┘└──────┘ └──────┘
+
+KANBAN BOARD FLOW:
+┌─────┐  ┌────────┐  ┌────────┐  ┌──────────┐  ┌──────┐
+│ NEW │→ │ ACTIVE │→ │IN REVIEW│→ │ RESOLVED │→ │CLOSED│
+└─────┘  └────────┘  └────────┘  └──────────┘  └──────┘
+```
 
 ### Work Item Types
 
@@ -313,6 +543,45 @@ Related to #124
 ```
 
 ## Artifacts
+
+### 🗺️ Artifacts Flow Memory Map
+
+```
+┌─────────────────────────────────────────────────────────┐
+│              ARTIFACTS PACKAGE MANAGEMENT                │
+└─────────────────────────────────────────────────────────┘
+                         │
+                         ▼
+              ┌──────────────────┐
+              │   CREATE FEED    │
+              │  (Package Repo)  │
+              └──────────────────┘
+                         │
+        ┌────────────────┼────────────────┐
+        │                │                │
+        ▼                ▼                ▼
+   ┌─────────┐      ┌─────────┐      ┌─────────┐
+   │  NuGet  │      │   npm   │      │  Maven  │
+   │ (.NET)  │      │ (Node)  │      │ (Java)  │
+   └─────────┘      └─────────┘      └─────────┘
+        │                │                │
+        ▼                ▼                ▼
+   ┌─────────────────────────────────────────┐
+   │         PIPELINE PUBLISHES              │
+   │         (Build Artifacts)               │
+   └─────────────────────────────────────────┘
+                         │
+                         ▼
+   ┌─────────────────────────────────────────┐
+   │      PROJECTS CONSUME PACKAGES          │
+   │      (Dependencies)                     │
+   └─────────────────────────────────────────┘
+                         │
+        ┌────────────────┼────────────────┐
+        ▼                ▼                ▼
+   Project A         Project B        Project C
+   (Reuses)          (Reuses)         (Reuses)
+```
 
 ### Creating a Feed
 
@@ -369,6 +638,54 @@ registry=https://pkgs.dev.azure.com/{org}/_packaging/{feed}/npm/registry/
 ```
 
 ## Test Plans
+
+### 🗺️ Testing Workflow Memory Map
+
+```
+┌─────────────────────────────────────────────────────────┐
+│                TEST PLANS WORKFLOW                       │
+└─────────────────────────────────────────────────────────┘
+                         │
+                         ▼
+              ┌──────────────────┐
+              │   TEST PLAN      │
+              │   (Sprint 1)     │
+              └──────────────────┘
+                         │
+        ┌────────────────┼────────────────┐
+        │                │                │
+        ▼                ▼                ▼
+   ┌─────────┐      ┌─────────┐      ┌─────────┐
+   │ STATIC  │      │REQUIREMENT│     │  QUERY  │
+   │  SUITE  │      │   BASED   │     │  BASED  │
+   └─────────┘      └─────────┘      └─────────┘
+        │                │                │
+        └────────────────┼────────────────┘
+                         ▼
+              ┌──────────────────┐
+              │   TEST CASES     │
+              │   (Steps)        │
+              └──────────────────┘
+                         │
+                         ▼
+              ┌──────────────────┐
+              │   RUN TESTS      │
+              │   (Execute)      │
+              └──────────────────┘
+                         │
+        ┌────────────────┼────────────────┐
+        │                │                │
+        ▼                ▼                ▼
+   ┌─────────┐      ┌─────────┐      ┌─────────┐
+   │  PASS   │      │  FAIL   │      │ BLOCKED │
+   └─────────┘      └─────────┘      └─────────┘
+                         │
+                         ▼
+              ┌──────────────────┐
+              │   CREATE BUG     │
+              │   (Link to Test) │
+              └──────────────────┘
+```
 
 ### Creating Test Plans
 

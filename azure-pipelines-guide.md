@@ -15,6 +15,49 @@
 
 ## Pipeline Basics
 
+### 🗺️ Pipeline Anatomy Memory Map
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    AZURE PIPELINE STRUCTURE                  │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │   TRIGGERS    │ (When to run)
+                    │  - CI/PR      │
+                    │  - Scheduled  │
+                    └───────────────┘
+                            │
+                            ▼
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+   ┌─────────┐        ┌─────────┐        ┌─────────┐
+   │ STAGE 1 │        │ STAGE 2 │        │ STAGE 3 │
+   │ (Build) │   →    │ (Test)  │   →    │ (Deploy)│
+   └─────────┘        └─────────┘        └─────────┘
+        │                   │                   │
+   ┌────┴────┐         ┌────┴────┐         ┌────┴────┐
+   │         │         │         │         │         │
+   ▼         ▼         ▼         ▼         ▼         ▼
+┌──────┐ ┌──────┐  ┌──────┐ ┌──────┐  ┌──────┐ ┌──────┐
+│ JOB1 │ │ JOB2 │  │ JOB1 │ │ JOB2 │  │ JOB1 │ │ JOB2 │
+└──────┘ └──────┘  └──────┘ └──────┘  └──────┘ └──────┘
+   │         │         │         │         │         │
+   ▼         ▼         ▼         ▼         ▼         ▼
+┌──────┐ ┌──────┐  ┌──────┐ ┌──────┐  ┌──────┐ ┌──────┐
+│STEP1 │ │STEP1 │  │STEP1 │ │STEP1 │  │STEP1 │ │STEP1 │
+│STEP2 │ │STEP2 │  │STEP2 │ │STEP2 │  │STEP2 │ │STEP2 │
+│STEP3 │ │STEP3 │  │STEP3 │ │STEP3 │  │STEP3 │ │STEP3 │
+└──────┘ └──────┘  └──────┘ └──────┘  └──────┘ └──────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │   ARTIFACTS   │ (Outputs)
+                    └───────────────┘
+```
+
 ### What is a Pipeline?
 
 A pipeline is an automated process that builds, tests, and deploys your code. It consists of:
@@ -71,6 +114,55 @@ A pipeline is an automated process that builds, tests, and deploys your code. It
 **Recommendation:** Use YAML for all new pipelines
 
 ## Creating Your First Pipeline
+
+### 🗺️ Pipeline Creation Journey
+
+```
+START
+  │
+  ▼
+┌─────────────────────────────────────┐
+│ 1. NAVIGATE TO PIPELINES            │
+│    Pipelines → New Pipeline         │
+└─────────────────────────────────────┘
+  │
+  ▼
+┌─────────────────────────────────────┐
+│ 2. SELECT REPOSITORY SOURCE         │
+│    - Azure Repos Git                │
+│    - GitHub                         │
+│    - Bitbucket                      │
+└─────────────────────────────────────┘
+  │
+  ▼
+┌─────────────────────────────────────┐
+│ 3. CHOOSE REPOSITORY                │
+│    Select your code repository      │
+└─────────────────────────────────────┘
+  │
+  ▼
+┌─────────────────────────────────────┐
+│ 4. CONFIGURE PIPELINE               │
+│    - Starter pipeline               │
+│    - Existing YAML                  │
+│    - Language template              │
+└─────────────────────────────────────┘
+  │
+  ▼
+┌─────────────────────────────────────┐
+│ 5. REVIEW & CUSTOMIZE YAML          │
+│    Edit azure-pipelines.yml         │
+└─────────────────────────────────────┘
+  │
+  ▼
+┌─────────────────────────────────────┐
+│ 6. SAVE AND RUN                     │
+│    Commit YAML to repository        │
+└─────────────────────────────────────┘
+  │
+  ▼
+PIPELINE RUNNING!
+```
 
 ### Method 1: Using Azure DevOps UI
 
@@ -176,6 +268,39 @@ steps:
 
 ## Triggers
 
+### 🗺️ Trigger Types Memory Map
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    PIPELINE TRIGGERS                         │
+└─────────────────────────────────────────────────────────────┘
+                            │
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+┌───────────────┐   ┌───────────────┐   ┌───────────────┐
+│  CI TRIGGER   │   │  PR TRIGGER   │   │   SCHEDULED   │
+│  (Push Code)  │   │ (Pull Request)│   │   (Cron Job)  │
+└───────────────┘   └───────────────┘   └───────────────┘
+│ - main        │   │ - main        │   │ Daily/Weekly  │
+│ - develop     │   │ - develop     │   │ Nightly Build │
+│ - feature/*   │   │ Validation    │   │ Always run    │
+└───────────────┘   └───────────────┘   └───────────────┘
+        │                   │                   │
+        └───────────────────┼───────────────────┘
+                            ▼
+                    ┌───────────────┐
+                    │ PIPELINE RUNS │
+                    └───────────────┘
+                            │
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+   ┌─────────┐        ┌─────────┐        ┌─────────┐
+   │  BUILD  │   →    │  TEST   │   →    │ DEPLOY  │
+   └─────────┘        └─────────┘        └─────────┘
+```
+
 ### Branch Triggers (CI)
 
 **Simple:**
@@ -253,6 +378,55 @@ resources:
 ```
 
 ## Jobs and Stages
+
+### 🗺️ Job Dependencies Memory Map
+
+```
+PARALLEL EXECUTION:
+┌─────────┐
+│  BUILD  │
+└─────────┘
+     │
+     ├──────────────┬──────────────┐
+     ▼              ▼              ▼
+┌─────────┐    ┌─────────┐    ┌─────────┐
+│ TEST A  │    │ TEST B  │    │ TEST C  │
+└─────────┘    └─────────┘    └─────────┘
+     │              │              │
+     └──────────────┴──────────────┘
+                    ▼
+              ┌─────────┐
+              │ DEPLOY  │
+              └─────────┘
+
+SEQUENTIAL EXECUTION:
+┌─────────┐
+│  BUILD  │
+└─────────┘
+     │
+     ▼
+┌─────────┐
+│  TEST   │
+└─────────┘
+     │
+     ▼
+┌─────────┐
+│ DEPLOY  │
+└─────────┘
+
+CONDITIONAL EXECUTION:
+┌─────────┐
+│  BUILD  │
+└─────────┘
+     │
+     ├──────────────┬──────────────┐
+     ▼              ▼              ▼
+┌─────────┐    ┌─────────┐    ┌─────────┐
+│DEPLOY   │    │DEPLOY   │    │DEPLOY   │
+│  DEV    │    │STAGING  │    │  PROD   │
+│(develop)│    │ (main)  │    │ (main)  │
+└─────────┘    └─────────┘    └─────────┘
+```
 
 ### Single Job (Implicit)
 
@@ -529,6 +703,48 @@ jobs:
 
 ## Variables
 
+### 🗺️ Variables Scope Memory Map
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    VARIABLE HIERARCHY                        │
+└─────────────────────────────────────────────────────────────┘
+                            │
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+┌───────────────┐   ┌───────────────┐   ┌───────────────┐
+│   PIPELINE    │   │  VARIABLE     │   │  KEY VAULT    │
+│   VARIABLES   │   │   GROUPS      │   │   SECRETS     │
+└───────────────┘   └───────────────┘   └───────────────┘
+│ Defined in    │   │ Shared across │   │ Azure KV      │
+│ YAML file     │   │ pipelines     │   │ Integration   │
+│ Pipeline-scope│   │ Reusable      │   │ Secure        │
+└───────────────┘   └───────────────┘   └───────────────┘
+        │                   │                   │
+        └───────────────────┼───────────────────┘
+                            ▼
+                    ┌───────────────┐
+                    │  STAGE SCOPE  │
+                    └───────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │   JOB SCOPE   │
+                    └───────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │  STEP SCOPE   │
+                    └───────────────┘
+
+PREDEFINED VARIABLES (System):
+- Build.BuildId
+- Build.SourceBranch
+- Agent.OS
+- System.DefaultWorkingDirectory
+```
+
 ### Pipeline Variables
 
 ```yaml
@@ -605,6 +821,43 @@ Common built-in variables:
 - `$(Build.ArtifactStagingDirectory)` - Artifact staging location
 
 ## Templates
+
+### 🗺️ Template Reusability Map
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    TEMPLATE HIERARCHY                        │
+└─────────────────────────────────────────────────────────────┘
+                            │
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+┌───────────────┐   ┌───────────────┐   ┌───────────────┐
+│ STEP TEMPLATE │   │ JOB TEMPLATE  │   │STAGE TEMPLATE │
+└───────────────┘   └───────────────┘   └───────────────┘
+│ build-steps   │   │ test-job      │   │ deploy-stage  │
+│ test-steps    │   │ build-job     │   │ qa-stage      │
+└───────────────┘   └───────────────┘   └───────────────┘
+        │                   │                   │
+        └───────────────────┼───────────────────┘
+                            ▼
+              ┌─────────────────────────┐
+              │   MAIN PIPELINE YAML    │
+              │   (Consumes Templates)  │
+              └─────────────────────────┘
+                            │
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+   Pipeline A          Pipeline B          Pipeline C
+   (Reuses)            (Reuses)            (Reuses)
+
+BENEFITS:
+✓ DRY (Don't Repeat Yourself)
+✓ Centralized updates
+✓ Consistent patterns
+✓ Parameterized configurations
+```
 
 ### Step Template
 
@@ -693,6 +946,52 @@ stages:
 ```
 
 ## Artifacts
+
+### 🗺️ Artifacts Lifecycle Map
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    ARTIFACTS FLOW                            │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+                    ┌───────────────┐
+                    │  BUILD STAGE  │
+                    │  (Compile)    │
+                    └───────────────┘
+                            │
+                            ▼
+              ┌─────────────────────────┐
+              │   PUBLISH ARTIFACTS     │
+              │   (Upload to Pipeline)  │
+              └─────────────────────────┘
+                            │
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+┌───────────────┐   ┌───────────────┐   ┌───────────────┐
+│   BUILD       │   │   TEST        │   │   COVERAGE    │
+│   ARTIFACT    │   │   RESULTS     │   │   REPORTS     │
+└───────────────┘   └───────────────┘   └───────────────┘
+│ app.zip       │   │ test.xml      │   │ coverage.xml  │
+│ binaries      │   │ junit.xml     │   │ cobertura.xml │
+└───────────────┘   └───────────────┘   └───────────────┘
+        │                   │                   │
+        └───────────────────┼───────────────────┘
+                            ▼
+              ┌─────────────────────────┐
+              │   DOWNLOAD ARTIFACTS    │
+              │   (In Deploy Stage)     │
+              └─────────────────────────┘
+                            │
+        ┌───────────────────┼───────────────────┐
+        │                   │                   │
+        ▼                   ▼                   ▼
+   ┌─────────┐        ┌─────────┐        ┌─────────┐
+   │ DEPLOY  │        │ DEPLOY  │        │ DEPLOY  │
+   │   DEV   │        │STAGING  │        │  PROD   │
+   └─────────┘        └─────────┘        └─────────┘
+```
 
 ### Publishing Build Artifacts
 
